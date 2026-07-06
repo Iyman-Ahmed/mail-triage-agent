@@ -1,0 +1,14 @@
+Priya: Thanks for joining the Q3 launch sync, everyone. Let's keep it to fifteen minutes. First up, where are we on the checkout redesign?
+Marcus: The redesign is code-complete. QA found two blocker bugs yesterday, both in the payment step. I'm fixing them today and expect to have a build ready by end of day.
+Priya: Good. So can we still commit to the launch date of August 12th?
+Marcus: Yes, as long as QA signs off by Thursday. That's the only risk.
+Priya: Okay, decision: we're locking August 12th as the launch date, contingent on QA green light Thursday.
+Dana: On marketing — the email campaign is drafted but I still need final approval on the hero image. Who owns that call?
+Priya: Let's have Sam approve the hero image. Sam, can you get that done by Wednesday?
+Sam: Yes, I'll review and approve the hero image by Wednesday.
+Dana: Great. I'll schedule the campaign to send the morning of the 12th once the image is locked.
+Priya: One open item — we haven't decided the rollout percentage. Do we go 100% or ramp?
+Marcus: I'd suggest a 10% canary for the first two hours, then full. But we should confirm with the infra team.
+Priya: Let's leave that open and follow up with infra. Dana, please add "confirm rollout strategy with infra" as a follow-up.
+Dana: Will do, I'll reach out to infra by Friday.
+Priya: Anything else? No? Great, thanks everyone.

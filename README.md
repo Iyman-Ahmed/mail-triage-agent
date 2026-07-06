@@ -1,84 +1,79 @@
-# 📬 Mail Triage Agent
+# 🤖 Everyday AI Agents
 
-A tiny AI agent that reads your **unread** emails, sorts them into
-**Urgent / Needs reply / FYI / Promotional**, writes a one-line summary of each,
-and drafts a reply (in your tone) for the ones that need it — all in a clean web UI.
+A collection of small, self-contained AI agents that automate everyday tasks —
+each one a downloadable Streamlit app you can run with a single command. Pick an
+agent, paste your API keys (or point it at a **local** model), and go.
 
-> It **never sends anything.** Drafts are yours to review and copy.
-
-Works with **any IMAP inbox** (Gmail, Outlook, Yahoo, iCloud…) and either
-**Claude**, **OpenAI**, or a **local model via LM Studio / Ollama**.
+Every agent works with **Claude**, **OpenAI**, or a **local model via
+LM Studio / Ollama** — so you can run them fully offline and keep your data on
+your machine.
 
 ---
 
-## Quick start
+## The agents
+
+| Agent | What it does | Folder |
+|-------|--------------|--------|
+| 📬 **Mail Triage** | Reads unread email over IMAP, sorts it (Urgent / Needs reply / FYI / Promotional), summarizes each, and drafts replies. Never sends. | [`mail-triage-agent`](mail-triage-agent) |
+| 📅 **Daily Briefing** | Pulls weather, your calendar, tasks, and news into one organized morning briefing. | [`daily-briefing-agent`](daily-briefing-agent) |
+| 🗓️ **Calendar Scheduling** | Turns plain-English requests ("30 min with Sarah next Tuesday") into calendar events + `.ics` invites. | [`calendar-scheduling-agent`](calendar-scheduling-agent) |
+| 💰 **Finance / Expense** | Categorizes a transactions CSV, flags unusual charges, and charts where your money goes. | [`finance-expense-agent`](finance-expense-agent) |
+| 🔎 **Research & Summarize** | Reads a list of URLs and produces a cited brief answering your question. | [`research-summarize-agent`](research-summarize-agent) |
+| 📝 **Meeting Notes** | Turns a transcript (`.txt` / `.vtt` / `.srt`) into a summary, decisions, and action items. | [`meeting-notes-agent`](meeting-notes-agent) |
+
+---
+
+## Quick start (any agent)
 
 ```bash
-git clone <your-repo-url>
-cd mail-triage-agent
+git clone https://github.com/Iyman-Ahmed/everyday-ai-agents.git
+cd everyday-ai-agents/<agent-folder>
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The app opens in your browser. Fill in the sidebar:
+Then open the sidebar, choose your AI provider, paste a key (or leave it blank
+for a local model), and run.
 
-1. **Email (IMAP)** — your address + an **app password** (see below).
-2. **AI model** — pick a provider and paste the key.
-3. **Reply style** — your name + tone.
+### Using a local model (free, private)
 
-Click **📥 Fetch & Triage**. Done.
+Each agent has an **OpenAI-compatible** option. Point it at:
 
-Optionally hit **💾 Save to .env** so you don't retype credentials next time
-(the `.env` file is gitignored and never leaves your machine).
-
----
-
-## Getting an email app password
-
-Most providers block plain-password IMAP logins. Create an **app password**:
-
-| Provider | IMAP host | App password |
-|----------|-----------|--------------|
-| Gmail | `imap.gmail.com` | Google Account → Security → App passwords |
-| Outlook | `outlook.office365.com` | Microsoft Account → Security → App passwords |
-| Yahoo | `imap.mail.yahoo.com` | Account Security → Generate app password |
-| iCloud | `imap.mail.me.com` | appleid.apple.com → App-Specific Passwords |
+| Runtime | Base URL | API key |
+|---------|----------|---------|
+| **LM Studio** | `http://localhost:1234/v1` | leave blank |
+| **Ollama** | `http://localhost:11434/v1` | leave blank |
+| **OpenAI** | `https://api.openai.com/v1` | your key |
+| **Claude** | — (Anthropic API) | your Anthropic key |
 
 ---
 
-## AI provider options
+## Design
 
-| Provider | Base URL | Key |
-|----------|----------|-----|
-| **Claude** | — (uses Anthropic API) | Anthropic API key |
-| **OpenAI** | `https://api.openai.com/v1` | OpenAI API key |
-| **LM Studio** (local, free) | `http://localhost:1234/v1` | leave blank |
-| **Ollama** (local, free) | `http://localhost:11434/v1` | leave blank |
-
-**Testing locally with LM Studio:** start the LM Studio server, load a chat model,
-pick *OpenAI-compatible*, set Base URL to `http://localhost:1234/v1`, and set the
-model field to the loaded model id (e.g. `qwen2.5-7b-instruct-1m`).
-
----
-
-## How it works
+All agents share the same shape, so once you understand one you understand them all:
 
 ```
 app.py            Streamlit UI + orchestration
-email_client.py   IMAP fetch + parse unread mail (BODY.PEEK — stays unread)
-agent.py          One LLM call per email -> {category, summary, needs_reply, draft}
-config.py         Optional local .env persistence
+agent.py          Provider-agnostic LLM calls (Claude OR OpenAI-compatible)
+<domain>.py       The actual work (email/IMAP, pandas, IMAP, ICS, HTML fetch, ...)
+config.py         Optional local .env persistence (gitignored)
+tests/            Unit tests — no network or API keys required
 ```
 
-## Run the tests
+**Principles**
+- **Bring your own model** — cloud or local, your choice.
+- **Nothing is sent on your behalf** — agents draft, propose, and export; you act.
+- **Your keys stay local** — session memory, or an optional gitignored `.env`.
+- **Tested** — every agent ships with unit tests that run without network access.
+
+## Run an agent's tests
 
 ```bash
-pip install pytest
+cd <agent-folder>
+pip install -r requirements.txt pytest
 pytest -q
 ```
 
-## Privacy
+---
 
-Credentials stay on your machine (session memory, or a local gitignored `.env`).
-Email content is sent only to the AI provider you choose — pick a local model
-(LM Studio / Ollama) if you want nothing to leave your computer.
+*Built as a learning project — each agent is intentionally small and readable.*
